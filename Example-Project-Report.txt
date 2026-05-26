@@ -1,0 +1,132 @@
+Beaver’s Choice Paper Company – Multi -Agent System Report
+
+Author: Oliver Vogelgesang
+Date: 04/02/2026
+
+Overview
+This Multi-Agent System is a four-agent pipeline built with pydantic-ai and backed by a SQLite database. 
+It automates the customer request lifecycle: inventory assessment, competitive quote generation, transaction recording, and response composition.
+Picture:
+
+Architecture Decision: pydantic-ai
+pydantic-ai was choosen over smolagents and npcsh for three reasons:
+1. Structured Output: pydantic aligns with business data (eg. Prices) and makes agent contracts explicit and verifiable.
+2. Low configuration overhead: tools are registered with a single @agent.tool_plain decorator and the docstrings are converted to JSON format automatically.
+3. OpenAI Integration: OpenAIChatModel and OpenAIProvider supports any OpenAI compatible endpoint.
+
+Agents
+A) Orchestrator Agent
+- Python function – not an LLM agent.
+- Entry point for all customer requests.
+- Extracts the request date from the customer message.
+- Passes prior agent output as context to the next agent.
+- Delegates final response composition to the Compose Agent.
+
+B) Inventory Agent
+- Determine what can be fulfilled.
+- Tools: 
+    check_all_inventory
+    check_item_stock
+    estimate_delivery
+    reorder_item         
+
+C) Quoting Agent
+- Produce an itemized, discounted quote
+- Discount schedule is embedded in system prompt.
+- Tools:
+  search_quote_history
+   check_cash_balance 
+
+D) Sales Agent
+- Record transactions for AVAILABLE items only
+- Tools:
+  record_sale          
+  get_financial_report       
+
+E) Compose Agent
+- Write reply to customer
+- No tools are used.
+- Constraints: less than 300 words, no internal margins/IDs/errors are revealed
+
+Data Flow
+Each agent receives the original customer request plus the output of every
+preceding agent. This cumulative context ensures the Quoting Agent has
+full visibility of the inventory report, the Sales Agent has full visibility of
+the quote, and the Compose Agent can synthesize everything into a coherent reply.
+
+Database Integration
+All agents interact with the database exclusively through the seven required
+helper functions. No agent writes raw SQL. 
+Helper Functions:
+- create_transaction
+- get_all_inventory
+- get_stock_level
+- get_supplier_delivery_date  
+- get_cash_balance
+- generate_financial_report
+- search_quote_history 
+
+
+
+Evaluation
+File: quote_requests_sample.csv
+Requests: 20  
+Output: test_results.csv
+Requesters: office managers, hotel managers, school teachers, city clerks, restaurant managers, event managers, business owners
+
+- Financial Summary
+Starting cash:     $45,059.70    
+Starting inventory value: $4,940.30
+Final cash:        $44,494.90    
+Final inventory value:    $4,143.25
+Net cash change:     ?$564.80    
+Net inventory change:       ?$797.05
+ The net cash decrease reflects restocking during the evaluation period. 
+
+- Cash Balance Changes
+Requests with a revenue-generating sale: 10  (1, 2, 3, 4, 7, 10, 15, 16, 19, 20)
+Requests triggering net reorder costs: 8  (5, 6, 8, 9, 11, 12, 14, 17)
+Requests with no database change: 2  (13, 18)
+
+- Discount Application
+The 5% bulk discount (500–2,000 total units) was correctly applied on two requests:
+Request 14: 900 total units ? 5% off ? $213.75 (saved $11.25)
+Request 19: 1,500 total units ? 5% off ? $266.00 (saved $14.00)
+
+- Partial Fulfilment
+The system fulfilled whatever was in stock:
+Request 2:  Balloons and streamers not in catalog; poster paper fulfilled for $500.00.
+Request 3:  Only 272 of 10,000 requested A4 sheets in stock; fulfilled the partial quantity for $13.60 with a clear customer explanation.
+Request 4:  495 of 500 sheets of recycled cardstock fulfilled for $74.25.
+Request 7:  Three line items partially fulfilled ($419.00) with reorders placed and delivery dates given for the shortfall.
+Request 18: All three requested items genuinely out of stock; order correctly declined with no transaction recorded and zero cash change.  
+
+
+- Strength
+1. Complete coverage
+All 20 requests received a professional customer-facing reply. Zero requests returned the generic error fallback. Every response included item names, quantities, prices, discount information, and an estimated delivery date if relevant.
+
+2. Partial fulfilment logic
+The system quoted and sold whatever was in stock and placed reorders for the shortfall. This maximises revenue while keeping customers informed.
+3. Unavailability handling
+Items not in the catalog and items genuinely out of stock were clearly flagged with plain-language explanations. 
+4. Accurate discount calculation
+The 5% bulk tier was applied correctly on both qualifying requests (14 and 19), with the discount amount and justification explicitly stated in each customer reply.
+
+5. Reorder management
+The Inventory Agent placed supplier reorders on eight requests - including delivery date estimates.
+
+6. No internal data leakage
+No response revealed transaction IDs, internal profit margins, raw system errors, or database identifiers.
+
+- Areas for Improvement
+1. Catalog name resolution
+Customer terms like "A3 paper", "printer paper", "flyers", and "cardboard" were not reliably matched to catalog entries, leading to unnecessary UNAVAILABLE classifications.
+
+2. Occasional unit price hallucination
+In Request 14, the Quoting Agent quoted cardstock at $0.50/sheet instead of the correct $0.15/sheet, apparently reading the price from the reorder context rather than the standard price list.
+
+3. Reorder status tracking
+Reorders placed mid-pipeline are communicated to the customer but never written to a status table. A subsequent request for the same item cannot detect that a reorder is already in transit, risking duplicate supplier orders.
+
+

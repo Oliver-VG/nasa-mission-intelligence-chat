@@ -1,0 +1,71 @@
+Q1 (Mission Overview - Apollo 11):
+Question: What was the primary goal of the Apollo 11 mission?
+Expected: The answer should describe that Apollo 11 was the first crewed lunar landing mission, launched in July 1969, with the goal of landing astronauts Neil Armstrong and Buzz Aldrin on the Moon and returning them safely to Earth. Michael Collins orbited in the Command Module.
+Answer:
+The primary goal of the Apollo 11 mission was to perform a manned lunar landing and return safely to Earth.
+Scores: BLEU=0.127  ROUGE=0.339  Faithfulness=0.5  Relevancy=1.0
+Verdict: SUFFICIENT
+
+Q2 (Emergency / Crisis - Apollo 13):
+Question: What problems did Apollo 13 encounter during its mission?
+Expected: The answer should describe the oxygen tank explosion on April 13, 1970, that crippled the Service Module, forcing the crew to abort the lunar landing. The crew used the Lunar Module as a lifeboat to survive and return safely to Earth.
+Answer:
+Apollo 13 encountered several problems during its mission, including fuel cell temperature fluctuations, a super-critical helium burst disk issue in the lunar module descent stage, and a loss of signal as it passed above the backside of the Moon. Additionally, there were reports of vibration on the S-IVB and a loss of signal with Apollo 13 at certain points during the mission.
+Scores: BLEU=0.0261  ROUGE=0.14  Faithfulness=1.0  Relevancy=0.9695
+Verdict: SUFFICIENT
+
+Q3 (Disaster Analysis - Challenger):
+Question: What caused the Challenger Space Shuttle disaster?
+Expected: The answer should reference the O-ring failure in the right solid rocket booster, which allowed hot gases to escape and triggered the breakup of the shuttle 73 seconds after launch on January 28, 1986, killing all seven crew members.
+Answer:
+The Challenger Space Shuttle disaster was caused by an apparent explosion that occurred approximately 1 minute after ascent. The disaster happened shortly before reaching the throttle back position. The exact cause of the explosion is not explicitly mentioned in the retrieved documents.
+Scores: BLEU=0.0089  ROUGE=0.1299  Faithfulness=1.0  Relevancy=0.9377
+Verdict: SUFFICIENT
+
+Q4 (Crew - Apollo 11):
+Question: Who were the astronauts on the Apollo 11 mission and what were their roles?
+Expected: Neil Armstrong was the Mission Commander and the first human to walk on the Moon. Buzz Aldrin was the Lunar Module Pilot who also walked on the Moon. Michael Collins was the Command Module Pilot who orbited the Moon while the others landed.
+Answer:
+The astronauts on the Apollo 11 mission were Neil A. Armstrong (Commander), Michael Collins (Command Module Pilot), and Edwin E. Aldrin, Jr. (Lunar Module Pilot).
+Scores: BLEU=0.0688  ROUGE=0.2353  Faithfulness=1.0  Relevancy=0.8978
+Verdict: SUFFICIENT
+
+Q5 (Technical - Apollo 13):
+Question: How did the Apollo 13 crew use the Lunar Module during the crisis?
+Expected: The Lunar Module Aquarius served as a lifeboat. The crew powered down the Command Module to conserve power, used the Lunar Module's life support systems for oxygen and water, and relied on its descent engine for course corrections to return to Earth.
+Answer:
+During the Apollo 13 crisis, the crew used the Lunar Module as a lifeboat to come back to Earth. They used its consumables for life support, such as power, water, and oxygen. The Lunar Module served as a backup for critical systems that were failing in the Command Module, allowing the crew to survive and return safely to Earth.
+Scores: BLEU=0.1609  ROUGE=0.3333  Faithfulness=0.75  Relevancy=0.8805
+Verdict: SUFFICIENT
+
+Q6 (Timeline - Apollo 11):
+Question: When did Apollo 11 land on the Moon and what happened during the moonwalk?
+Expected: Apollo 11 landed on the Moon on July 20, 1969. Neil Armstrong stepped onto the lunar surface first, followed by Buzz Aldrin. They spent approximately 2.5 hours outside, collected lunar samples, planted the American flag, and spoke with President Nixon.
+Answer:
+The documents provided do not contain specific information about the exact date and time of the Apollo 11 moon landing. However, it is known that the Apollo 11 mission was flown from July 16 to July 24, 1969. The purpose of the Apollo 11 mission was to land men on the lunar surface and return them safely to Earth. During the moonwalk, the astronauts collected lunar material samples, deployed experiment packages, and took surface photographs.
+Scores: BLEU=0.0412  ROUGE=0.2241  Faithfulness=0.5  Relevancy=0.5867
+Verdict: SUFFICIENT
+
+Q7 (Crew - Challenger):
+Question: Who were the crew members of the Challenger STS-51L mission?
+Expected: The crew of seven included Commander Francis Scobee, Pilot Michael Smith, Mission Specialists Judith Resnik, Ellison Onizuka, and Ronald McNair, Payload Specialist Gregory Jarvis, and teacher-in-space Christa McAuliffe.
+Answer:
+The crew members of the Challenger STS-51L mission were:
+
+1. Francis Dick Scobie
+2. Michael J Smith
+3. Judy Resnick
+4. Ellison Onazuka
+5. Ronald McNair
+6. Greg Jarvis
+7. Kristen McAuliffe
+Scores: BLEU=0.0094  ROUGE=0.3492  Faithfulness=1.0  Relevancy=1.0
+Verdict: SUFFICIENT
+
+Q8 (Technical - Apollo 11):
+Question: What did the Apollo 11 flight plan include for the Trans-Lunar Injection phase?
+Expected: The answer should describe the Trans-Lunar Injection (TLI) burn using the Saturn V third stage (S-IVB) to accelerate the spacecraft out of Earth orbit toward the Moon, including trajectory details and timing from the mission flight plan documents.
+Answer:
+The Apollo 11 flight plan for the Trans-Lunar Injection phase included trajectory parameters that were nearly perfect, with the velocity within 1.6 ft/sec of the planned velocity. Additionally, one midcourse correction was performed during the Trans-Lunar phase using the service propulsion system at approximately 26-1/2 hours, providing a 20.9-ft/sec velocity change. During the remaining periods of free-attitude flight, passive thermal control was used to maintain spacecraft temperatures within desired limits.
+Scores: BLEU=0.035  ROUGE=0.1468  Faithfulness=1.0  Relevancy=0.6411
+Verdict: SUFFICIENT

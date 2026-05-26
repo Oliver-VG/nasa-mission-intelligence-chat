@@ -1,0 +1,27 @@
+# Excluded folders
+Do_not_distribute/
+chroma_db_openai/
+__pycache__/
+.ipynb_checkpoints/
+
+# Python
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+
+# Environment / secrets
+.env
+*.env
+
+# Large log files
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

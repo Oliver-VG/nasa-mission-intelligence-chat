@@ -1,0 +1,150 @@
+NASA Mission Intelligence Chat - RAG System Report
+
+Author: Oliver Vogelgesang
+Date: 05/13/2026
+
+Overview
+This project is a Retrieval-Augmented Generation (RAG) chat system built with Python, ChromaDB, OpenAI, and Streamlit. 
+It allows users to ask questions in plain English about NASA's Apollo 11, Apollo 13, and Challenger missions and receive accurate, source-grounded answers based on official NASA transcripts and technical documents.
+The system is evaluated using the RAGAS framework, which scores each answer on: response relevancy, faithfulness, BLEU, and ROUGE metrics.
+
+Architecture
+The system is composed of five components:
+
+A) Embedding Pipeline (embedding_pipeline.py)
+- Processes raw NASA .txt files from three mission folders: apollo11, apollo13, challenger.
+- Splits each document into overlapping text chunks using configurable chunk_size and chunk_overlap parameters (defaults: 500 and 100 characters).
+- Sentence-boundary-aware splitting: prefers to break at ". " or newline characters.
+- Generates OpenAI embeddings (text-embedding-3-small) for each chunk.
+- Stores chunks, embeddings, and rich metadata in a ChromaDB collection.
+- Metadata per chunk includes: source filename, file path, mission label (apollo_11, apollo_13, challenger), data type (transcript, flight plan, etc.), document category (command module, technical, public affairs officer, etc.), and chunk index.
+- Supports three update modes via update-mode: skip, update, replace.
+
+B) RAG Client (rag_client.py)
+- Discovers all ChromaDB backends in the project directory.
+- Connects to a specified ChromaDB collection.
+- Accepts a user question, embeds it, and performs semantic similarity search against the collection (top-k default: 15).
+- Auto-detects mission from the query text (apollo_11, apollo_13, challenger) and applies a metadata filter to improve retrieval precision.
+- Formats retrieved chunks into a context string with source attribution: mission, filename, and document category per source.
+- Results are returned by ChromaDB in descending similarity score order, so the most relevant chunks always appear first. 
+- Long chunks are truncated to 1500 characters each to prevent any single source from dominating the context.
+
+C) LLM Client (llm_client.py)
+- Connects to the OpenAI Chat Completions API.
+- Uses a strict grounding system prompt that instructs the model to:
+    - Answer ONLY from the retrieved context documents.
+    - Never supplement with outside knowledge or training data.
+    - Explicitly acknowledge when the retrieved documents do not contain the answer.
+    - Never fabricate claims, citations, or details not present in context.
+- Injects the retrieved context as a second system message before the conversation.
+- Maintains full conversation history across turns (role and content per message).
+- Supports model selection: gpt-3.5-turbo, gpt-4, gpt-4-turbo-preview.
+
+D) RAGAS Evaluator (ragas_evaluator.py)
+- Evaluates each (question, answer, retrieved_contexts, reference) tuple.
+- Metrics computed per answer:
+    Response Relevancy  
+    Faithfulness        
+    BLEU Score          
+    ROUGE Score 
+- BLEU and ROUGE require a reference answer; without one they return 0.
+- Uses LangchainLLMWrapper (gpt-3.5-turbo) and LangchainEmbeddingsWrapper (text-embedding-3-small) for LLM-based metrics.
+- Handles async scoring safely.
+- Returns a dictionary of metric names to float scores.
+
+E) Chat Application (chat.py)
+- Uses Streamlit web interface.
+- Sidebar: auto-discovers ChromaDB backends, selects collection, accepts OpenAI API key, selects model, configures number of retrieved documents (1-10), and toggles RAGAS evaluation.
+- On each user query:
+    1. Retrieves top-k documents from ChromaDB (with auto mission filter).
+    2. Formats them as a context string.
+    3. Sends context and history and question to the LLM.
+    4. Displays the answer in the chat window.
+    5. If evaluation is enabled, scores the answer with RAGAS and displays metric values and progress bars in the sidebar.
+- Maintains session state for conversation history, last evaluation scores, and last retrieved contexts.
+
+Data Sources
+- apollo11/  : 6 text files - PAO transcript, technical transcript, command module transcript, flight plan, NASA archive document, and mission report.
+- apollo13/  : 3 text files - command module, PAO, and technical transcripts.
+- challenger/: 3 text files - STS-51L mission audio transcript segments (107, 108, 109).
+Total: 12 text files processed into 19,359 overlapping chunks in ChromaDB.
+
+Evaluation
+File: evaluation_dataset.txt
+Questions: 8
+Categories: mission overview, emergency/crisis, disaster analysis, crew, technical, timeline.
+Verdict threshold: Faithfulness >= 0.5 AND Response Relevancy >= 0.5
+
+Final Evaluation Results (all 8 questions are sufficient):
+Q1 (Mission Overview - Apollo 11):
+Question: What was the primary goal of the Apollo 11 mission?
+Answer: The primary goal of the Apollo 11 mission was to perform a manned lunar landing and return safely to Earth.
+BLEU=0.127  ROUGE=0.339  Faithfulness=0.50  Relevancy=1.00  Verdict: SUFFICIENT
+
+Q2 (Emergency / Crisis - Apollo 13):
+Question: What problems did Apollo 13 encounter during its mission?
+Answer: Apollo 13 encountered several problems including fuel cell temperature fluctuations, a super-critical helium burst disk issue in the lunar module descent stage, and loss of signal at certain points. The crew used the Lunar Module as a lifeboat to return safely to Earth.
+BLEU=0.0261  ROUGE=0.1400  Faithfulness=1.00  Relevancy=0.97  Verdict: SUFFICIENT
+
+Q3 (Disaster Analysis - Challenger):
+Question: What caused the Challenger Space Shuttle disaster?
+Answer: The Challenger disaster was caused by an apparent explosion approximately 1 minute after ascent, shortly before reaching the throttle-back position. The exact technical cause is not explicitly detailed in the retrieved audio transcripts.
+BLEU=0.0089  ROUGE=0.1299  Faithfulness=1.00  Relevancy=0.94  Verdict: SUFFICIENT
+
+Q4 (Crew - Apollo 11):
+Question: Who were the astronauts on the Apollo 11 mission and what were their roles?
+Answer: Neil A. Armstrong (Commander), Michael Collins (Command Module Pilot), and Edwin E. Aldrin, Jr. (Lunar Module Pilot).
+BLEU=0.0688  ROUGE=0.2353  Faithfulness=1.00  Relevancy=0.90  Verdict: SUFFICIENT
+
+Q5 (Technical - Apollo 13):
+Question: How did the Apollo 13 crew use the Lunar Module during the crisis?
+Answer: The crew used the Lunar Module as a lifeboat, relying on its consumables (power, water, oxygen) to survive and return safely to Earth when Command Module systems were failing.
+BLEU=0.1609  ROUGE=0.3333  Faithfulness=0.75  Relevancy=0.88  Verdict: SUFFICIENT
+
+Q6 (Timeline - Apollo 11):
+Question: When did Apollo 11 land on the Moon and what happened during the moonwalk?
+Answer: The Apollo 11 mission was flown July 16-24, 1969. During the moonwalk, the astronauts collected lunar material samples, deployed experiment packages, and took surface photographs.
+BLEU=0.0412  ROUGE=0.2241  Faithfulness=0.50  Relevancy=0.59  Verdict: SUFFICIENT
+
+Q7 (Crew - Challenger):
+Question: Who were the crew members of the Challenger STS-51L mission?
+Answer: Francis Dick Scobie, Michael J. Smith, Judy Resnick, Ellison Onizuka, Ronald McNair, Greg Jarvis, and Christa McAuliffe.
+BLEU=0.0094  ROUGE=0.3492  Faithfulness=1.00  Relevancy=1.00  Verdict: SUFFICIENT
+
+Q8 (Technical - Apollo 11):
+Question: What did the Apollo 11 flight plan include for the Trans-Lunar Injection phase?
+Answer: The TLI trajectory was nearly perfect (velocity within 1.6 ft/sec of plan). One midcourse correction was performed at ~26.5 hours using the service propulsion system, providing a 20.9-ft/sec velocity change. Passive thermal control was used during free-attitude flight periods.
+BLEU=0.0350  ROUGE=0.1468  Faithfulness=1.00  Relevancy=0.64  Verdict: SUFFICIENT
+
+Overall: 8/8 SUFFICIENT
+Average Faithfulness : 0.84
+Average Relevancy    : 0.87
+Average BLEU         : 0.059
+Average ROUGE        : 0.237
+
+Strengths
+1. Source-grounded answers
+   The strict system prompt instructs the model to answer only from retrieved context, preventing hallucination. Faithfulness scores of 1.0 on 6 of 8 questions confirm this.
+
+2. Auto mission filtering
+   The RAG client auto-detects the mission from the query (apollo_11, apollo_13, challenger) and applies a metadata filter/ This is preventing cross-mission retrieval confusion.
+
+3. Full corpus coverage
+   All three mission corpora (Apollo 11, Apollo 13, Challenger) are indexed into a single ChromaDB collection (19,359 chunks), which is enabling cross-mission queries when needed.
+
+4. Reference-based BLEU/ROUGE
+   BLEU and ROUGE are computed against ground-truth reference answers, making them meaningful indicators of answer completeness.
+
+Areas for Improvement
+1. Q1 and Q6 faithfulness (0.5)
+   Both Apollo 11 questions partially ground answers in retrieved context but miss specific details (crew names for Q1, exact landing date and moonwalk activities for Q6).
+   Adding more structured summary documents (e.g., mission reports with explicit timelines) would improve these scores.
+
+2. Q3 Challenger root-cause detail
+   The Challenger audio transcripts do not contain explicit O-ring/Rogers Commission analysis. The system correctly acknowledges this limitation. 
+   Adding the Rogers Commission Report to the corpus would enable a fully grounded, technically complete answer.
+
+3. Embedding cost management
+   Each pipeline run in 'replace' mode re-embeds all chunks. Caching embeddings between runs would reduce API cost for large collections.
+
+

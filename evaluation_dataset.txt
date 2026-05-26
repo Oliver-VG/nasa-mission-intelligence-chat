@@ -1,0 +1,51 @@
+NASA Mission Intelligence - Evaluation Dataset
+================================================
+Sample questions for testing the RAG system, with expected response categories.
+
+---
+
+Q1 (Mission Overview - Apollo 11):
+Question: What was the primary goal of the Apollo 11 mission?
+Expected: The answer should describe that Apollo 11 was the first crewed lunar landing mission, launched in July 1969, with the goal of landing astronauts Neil Armstrong and Buzz Aldrin on the Moon and returning them safely to Earth. Michael Collins orbited in the Command Module.
+
+---
+
+Q2 (Emergency / Crisis - Apollo 13):
+Question: What problems did Apollo 13 encounter during its mission?
+Expected: The answer should describe the oxygen tank explosion on April 13, 1970, that crippled the Service Module, forcing the crew to abort the lunar landing. The crew used the Lunar Module as a lifeboat to survive and return safely to Earth.
+
+---
+
+Q3 (Disaster Analysis - Challenger):
+Question: What caused the Challenger Space Shuttle disaster?
+Expected: The answer should reference the O-ring failure in the right solid rocket booster, which allowed hot gases to escape and triggered the breakup of the shuttle 73 seconds after launch on January 28, 1986, killing all seven crew members.
+
+---
+
+Q4 (Crew - Apollo 11):
+Question: Who were the astronauts on the Apollo 11 mission and what were their roles?
+Expected: Neil Armstrong was the Mission Commander and the first human to walk on the Moon. Buzz Aldrin was the Lunar Module Pilot who also walked on the Moon. Michael Collins was the Command Module Pilot who orbited the Moon while the others landed.
+
+---
+
+Q5 (Technical - Apollo 13):
+Question: How did the Apollo 13 crew use the Lunar Module during the crisis?
+Expected: The Lunar Module Aquarius served as a lifeboat. The crew powered down the Command Module to conserve power, used the Lunar Module's life support systems for oxygen and water, and relied on its descent engine for course corrections to return to Earth.
+
+---
+
+Q6 (Timeline - Apollo 11):
+Question: When did Apollo 11 land on the Moon and what happened during the moonwalk?
+Expected: Apollo 11 landed on the Moon on July 20, 1969. Neil Armstrong stepped onto the lunar surface first, followed by Buzz Aldrin. They spent approximately 2.5 hours outside, collected lunar samples, planted the American flag, and spoke with President Nixon.
+
+---
+
+Q7 (Crew - Challenger):
+Question: Who were the crew members of the Challenger STS-51L mission?
+Expected: The crew of seven included Commander Francis Scobee, Pilot Michael Smith, Mission Specialists Judith Resnik, Ellison Onizuka, and Ronald McNair, Payload Specialist Gregory Jarvis, and teacher-in-space Christa McAuliffe.
+
+---
+
+Q8 (Technical - Apollo 11):
+Question: What did the Apollo 11 flight plan include for the Trans-Lunar Injection phase?
+Expected: The answer should describe the Trans-Lunar Injection (TLI) burn using the Saturn V third stage (S-IVB) to accelerate the spacecraft out of Earth orbit toward the Moon, including trajectory details and timing from the mission flight plan documents.
